@@ -514,11 +514,38 @@
             font-size: 1.5rem;
             cursor: pointer;
         }
-        
+
         .carousel-selector select:focus {
             outline: none;
             box-shadow: 0 0 5px rgba(255, 107, 0, 0.7);
         }
+
+        /* .carousel-selector {
+            position: absolute;
+            top: 25px;       
+            right: 25px;      
+            z-index: 20;
+            display: flex;   
+            gap: 10px;       
+        } */
+                
+        /* .carousel-selector select {
+            background: rgba(0, 0, 0, 0.8); 
+            color: white;
+            border: 1px solid #ff6b00;
+            border-radius: 5px;
+            padding: 6px 12px;
+            font-size: 0.95rem; 
+            cursor: pointer;
+            backdrop-filter: blur(5px);
+            transition: all 0.3s ease;
+        } */
+                
+        /* .carousel-selector select:focus {
+            outline: none;
+            box-shadow: 0 0 8px rgba(255, 107, 0, 0.8);
+        } */
+        
 
         /* 4. 修复左侧音乐播放器 */
         .music-player {
@@ -601,7 +628,7 @@
         
         .song {
             /* 【核心】高度设为 100% (或者 90% 留点白) */
-            height: 95%; 
+            height: 100%; 
             
             /* 【核心】宽度设为 auto，由内部图片撑开 */
             width: auto; 
@@ -657,7 +684,7 @@
             object-fit: cover;
             
             border-radius: 6px;
-            margin-bottom: 10px;
+            margin-bottom: 5px;
             box-shadow: 0 5px 15px rgba(0,0,0,0.3);
         }
                 
@@ -673,7 +700,7 @@
                 
         .song p {
             font-size: 0.8rem;
-            margin: 5px 0 0 0;
+            margin: 0 0 0 0;
             opacity: 0.8;
         }
                 
@@ -1606,6 +1633,49 @@
             }
         }
 
+        /* --- 新增：音乐播放器分类 Tab 样式 --- */
+        .playlist-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 10px;
+        }
+
+        .tab-button {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.6);
+            padding: 6px 18px;
+            font-size: 0.95rem;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .tab-button:hover {
+            background: rgba(255, 107, 107, 0.2);
+            color: #fff;
+            border-color: rgba(255, 107, 107, 0.4);
+        }
+
+        .tab-button.active {
+            background: rgba(255, 107, 107, 0.8);
+            color: #fff;
+            border-color: #ff6b6b;
+            box-shadow: 0 0 10px rgba(255, 107, 107, 0.4);
+        }
+
+        /* 隐藏未激活的播放列表 */
+        .playlist {
+            display: none !important;
+        }
+
+        .playlist.active {
+            display: flex !important;
+        }
+
     </style>
 </head>
 <body>
@@ -1661,6 +1731,15 @@
                         <option value="friends">编外朋友</option>
                     </select>
                 </div>
+                <!-- <div class="carousel-selector">
+                    <select id="viewPerspectiveSelect" onchange="initSecondarySelect()">
+                        <option value="theySeeLly">他们眼里的 LLY</option>
+                        <option value="llySeesThem">LLY 眼里的他们</option>
+                    </select>
+
+                    <select id="imageSourceSelect" onchange="changeImageSource()">
+                        </select>
+                </div> -->
                 
                 <div class="carousel-inner">
                     <!-- 默认显示一张图片 -->
@@ -1674,1748 +1753,1790 @@
 
             <!-- 音乐播放器 -->
             <div class="music-player">
+                <div class="playlist-tabs">
+                    <button class="tab-button active" onclick="switchPlaylistTab('original')">原创</button>
+                    <button class="tab-button" onclick="switchPlaylistTab('cover')">翻唱</button>
+                </div>
 
                 <div class="playlist-container">
                     <div class="playlist-wrapper">
-                        <div class="playlist">
-                            <div class="song" onclick="playSong('song1')">
+                        <div id="originalPlaylist" class="playlist active">
+                            <div class="song" data-song-id="song1">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/20260103.jpg">
                                 <h3>神的女孩</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song2')">
+                            <div class="song" data-song-id="song2">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2026010301.jpg">
                                 <h3>梦开始的地方</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song3')">
+                            <div class="song" data-song-id="song3">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2026010302.jpg">
                                 <h3>相识即序曲</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song4')">
+                            <div class="song" data-song-id="song4">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2026010303.jpg">
                                 <h3>绽放</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song5')">
+                            <div class="song" data-song-id="song5">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2026010304.jpg">
                                 <h3>永不落的星火</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song6')">
+                            <div class="song" data-song-id="song6">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2026010305.jpg">
                                 <h3>爱 回来了</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song7')">
+                            <div class="song" data-song-id="song7">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/20260104.jpg">
                                 <h3>璀璨如星的你</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song8')">
+                            <div class="song" data-song-id="song8">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/20260106.jpg">
                                 <h3>旧巷旧梦</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song9')">
+                            <div class="song" data-song-id="song9">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/20260113.jpg">
                                 <h3>反方向的你</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song10')">
+                            <div class="song" data-song-id="song10">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/20260114.jpg">
                                 <h3>坏坏的男人</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song11')">
+                            <div class="song" data-song-id="song11">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/20260114.jpg">
                                 <h3>未完成的歌</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song12')">
+                            <div class="song" data-song-id="song12">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/20260114.jpg">
                                 <h3>即兴小曲</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song13')">
+                            <div class="song" data-song-id="song13">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/20260119.jpg">
                                 <h3>无尽的尽头</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song14')">
+                            <div class="song" data-song-id="song14">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/20260120.jpg">
                                 <h3>请记得我</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song15')">
+                            <div class="song" data-song-id="song15">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/20260121.jpg">
                                 <h3>让爱放肆张狂</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song16')">
+                            <div class="song" data-song-id="song16">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/20260122.jpg">
                                 <h3>嗨歌1</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song17')">
+                            <div class="song" data-song-id="song17">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/20260122.jpg">
                                 <h3>嗨歌2</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song18')">
+                            <div class="song" data-song-id="song18">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/20260122.jpg">
                                 <h3>嗨歌3</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song19')">
+                            <div class="song" data-song-id="song19">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2026012501.jpg">
                                 <h3>细品1</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song20')">
+                            <div class="song" data-song-id="song20">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2026012501.jpg">
                                 <h3>细品2</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song21')">
+                            <div class="song" data-song-id="song21">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/20260121.jpg">
                                 <h3>让爱放肆张狂（续）</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song22')">
+                            <div class="song" data-song-id="song22">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/20260128.jpg">
                                 <h3>囚爱</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song23')">
+                            <div class="song" data-song-id="song23">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2026013101.jpg">
                                 <h3>王者之王</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song24')">
+                            <div class="song" data-song-id="song24">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2026013102.jpg">
                                 <h3>你这个倔强的坏女人</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song25')">
+                            <div class="song" data-song-id="song25">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2026013103.jpg">
                                 <h3>劲之三部曲</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song26')">
+                            <div class="song" data-song-id="song26">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2026020201.jpg">
                                 <h3>待取名1</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song27')">
+                            <div class="song" data-song-id="song27">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2026020202.jpg">
                                 <h3>待取名2</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song28')">
+                            <div class="song" data-song-id="song28">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2026020202.jpg">
                                 <h3>待取名3</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song29')">
+                            <div class="song" data-song-id="song29">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2026020204.jpg">
                                 <h3>待取名4</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song30')">
+                            <div class="song" data-song-id="song30">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2026020205.jpg">
                                 <h3>待取名5</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song31')">
+                            <div class="song" data-song-id="song31">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2026020206.jpg">
                                 <h3>待取名6</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song32')">
+                            <div class="song" data-song-id="song32">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2026020207.jpg">
                                 <h3>待取名7</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song33')">
+                            <div class="song" data-song-id="song33">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2026020208.jpg">
                                 <h3>待取名8</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song34')">
+                            <div class="song" data-song-id="song34">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2026020209.jpg">
                                 <h3>我爱你对不起</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song35')">
+                            <div class="song" data-song-id="song35">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/20260204.jpg">
                                 <h3>宝贝摇篮曲</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song36')">
+                            <div class="song" data-song-id="song36">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/20260204.jpg">
                                 <h3>我的宝贝唯一</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song37')">
+                            <div class="song" data-song-id="song37">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/20260204.jpg">
                                 <h3>她只是我的妹妹</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song38')">
+                            <div class="song" data-song-id="song38">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2026020206.jpg">
                                 <h3>受伤de小猫</h3>
                                 <p>西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song39')">
-                                <img src="https://img.no911happystarfile.dpdns.org/SongCover/20260207.jpg">
-                                <h3>故人词</h3>
-                                <p>LLY</p>
-                            </div>
-                            <div class="song" onclick="playSong('song40')">
+                            <div class="song" data-song-id="song40">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122008.jpg">
                                 <h3>未完成的爱</h3>
                                 <p>女神</p>
                             </div>
-                            <div class="song" onclick="playSong('song41')">
+                            <div class="song" data-song-id="song41">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122009.jpg">
                                 <h3>我的爱</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song42')">
+                            <div class="song" data-song-id="song42">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2026021801.jpg">
                                 <h3>My true love</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song43')">
+                            <div class="song" data-song-id="song43">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2026021802.jpg">
                                 <h3>星芒偏爱</h3>
                                 <p>女神➕西西里里乐队(LLY)</p>
                             </div>
-                            <div class="song" onclick="playSong('song44')">
+                            <div class="song" data-song-id="song44">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2026021314.jpg">
                                 <h3>姐姐我想得到你（含彩蛋）</h3>
                                 <p>女神➕西西里里乐队➕LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song45')">
+                            <div class="song" data-song-id="song45">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2026030101.jpg">
                                 <h3>吻你</h3>
                                 <p>女神</p>
                             </div>
-                            <div class="song" onclick="playSong('song46')">
+                            <div class="song" data-song-id="song46">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2026030102.jpg">
                                 <h3>吻我</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song47')">
+                            <div class="song" data-song-id="song47">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122007.jpg">
                                 <h3>蛊</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song48')">
+                            <div class="song" data-song-id="song48">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2026030502.jpg">
                                 <h3>瘾</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song49')">
+                            <div class="song" data-song-id="song49">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/20260306.jpg">
                                 <h3>爱我好吗</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song50')">
+                            <div class="song" data-song-id="song50">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2026030701.jpg">
                                 <h3>我的女孩</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song51')">
+                            <div class="song" data-song-id="song51">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2026030702.jpg">
                                 <h3>永恒的女孩与爱</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song52')">
+                            <div class="song" data-song-id="song52">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/20260308.jpg">
                                 <h3>只求身陷不曾远离</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song53')">
+                            <div class="song" data-song-id="song53">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2026031001.jpg">
                                 <h3>浅</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song54')">
+                            <div class="song" data-song-id="song54">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2026031002.jpg">
                                 <h3>偏</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song55')">
+                            <div class="song" data-song-id="song55">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/20260311.jpg">
                                 <h3>错爱终章</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song56')">
+                            <div class="song" data-song-id="song56">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/20260313.jpg">
                                 <h3>冷脸的我吸引(帅)到谁了</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song57')">
+                            <div class="song" data-song-id="song57">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2026031401.jpg">
                                 <h3>恋爱攻防战</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song58')">
+                            <div class="song" data-song-id="song58">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2026031402.jpg">
                                 <h3>冷脸的我</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song59')">
+                            <div class="song" data-song-id="song59">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/20260315.jpg">
                                 <h3>爱与谎</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song60')">
+                            <div class="song" data-song-id="song60">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/20260316.jpg">
                                 <h3>距离</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song61')">
+                            <div class="song" data-song-id="song61">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122001.jpg">
                                 <h3>水中月</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song62')">
+                            <div class="song" data-song-id="song62">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/20260318.jpg">
                                 <h3>哈喽哈喽1</h3>
                                 <p>女神➕LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song63')">
+                            <div class="song" data-song-id="song63">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/20260318.jpg">
                                 <h3>哈喽哈喽2</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song64')">
+                            <div class="song" data-song-id="song64">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/20260319.jpg">
                                 <h3>宝贝甜心</h3>
                                 <p>女神➕西西里里乐队➕LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song65')">
+                            <div class="song" data-song-id="song65">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/20260329.jpg">
                                 <h3>男团主打歌</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song66')">
+                            <div class="song" data-song-id="song66">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/20260329.jpg">
                                 <h3>I trace you every move</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song67')">
+                            <div class="song" data-song-id="song67">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/20260329.jpg">
                                 <h3>姐姐我想得到你（续）</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song68')">
+                            <div class="song" data-song-id="song68">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/20260329.jpg">
                                 <h3>荆棘编织的梦</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song69')">
+                            <div class="song" data-song-id="song69">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/20260329.jpg">
                                 <h3>我要你</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song70')">
+                            <div class="song" data-song-id="song70">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122001.jpg">
                                 <h3>专属爱（强制）</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song71')">
+                            <div class="song" data-song-id="song71">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122001.jpg">
                                 <h3>求爱（不得）</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song72')">
+                            <div class="song" data-song-id="song72">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122001.jpg">
                                 <h3>둠어</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song73')">
+                            <div class="song" data-song-id="song73">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122001.jpg">
                                 <h3>세상이 무너진다</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song74')">
+                            <div class="song" data-song-id="song74">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122001.jpg">
                                 <h3>你不懂</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song75')">
+                            <div class="song" data-song-id="song75">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/20260402.jpg">
                                 <h3>Invisible Thread</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song76')">
+                            <div class="song" data-song-id="song76">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/20260407.jpg">
                                 <h3>水中月（续）</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song77')">
+                            <div class="song" data-song-id="song77">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/20260408.jpg">
                                 <h3>瘾系列</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song78')">
+                            <div class="song" data-song-id="song78">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/20260410.jpg">
                                 <h3>命运之门</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song79')">
+                            <div class="song" data-song-id="song79">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2026041201.jpg">
                                 <h3>别走</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song80')">
+                            <div class="song" data-song-id="song80">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2026041202.jpg">
                                 <h3>别走2</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song81')">
+                            <div class="song" data-song-id="song81">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/20260413.jpg">
                                 <h3>专属烙印</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song82')">
+                            <div class="song" data-song-id="song82">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/20260415.jpg">
                                 <h3>瘾系列（新谱曲）</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song83')">
+                            <div class="song" data-song-id="song83">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/20260415.jpg">
                                 <h3>내 이름으로</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song84')">
+                            <div class="song" data-song-id="song84">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122001.jpg">
                                 <h3>운명적 이끌림</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song85')">
+                            <div class="song" data-song-id="song85">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2026041801.jpg">
                                 <h3>咒文</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song86')">
+                            <div class="song" data-song-id="song86">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2026041802.jpg">
                                 <h3>画心</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song87')">
+                            <div class="song" data-song-id="song87">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/20260423.jpg">
                                 <h3>助眠</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song88')">
+                            <div class="song" data-song-id="song88">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/20260503.jpg">
                                 <h3>날 가지 마</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song89')">
-                                <img src="https://img.no911happystarfile.dpdns.org/SongCover/20260504.jpg">
-                                <h3>青衣</h3>
-                                <p>LLY</p>
-                            </div>
-                            <div class="song" onclick="playSong('song90')">
+                            <div class="song" data-song-id="song90">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/20260508.jpg">
                                 <h3>나를 잊지 마</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song91')">
+                            <div class="song" data-song-id="song91">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2026050802.jpg">
                                 <h3>执手不相离</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song92')">
-                                <img src="https://img.no911happystarfile.dpdns.org/SongCover/20260513.jpg">
-                                <h3>猜不透</h3>
-                                <p>LLY</p>
-                            </div>
-                            <div class="song" onclick="playSong('song93')">
+                            <div class="song" data-song-id="song93">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/20260515.jpg">
                                 <h3>奔向你</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song94')">
-                                <img src="https://img.no911happystarfile.dpdns.org/SongCover/20260517.jpg">
-                                <h3>星河叹</h3>
-                                <p>LLY</p>
-                            </div>
-                            <div class="song" onclick="playSong('song95')">
+                            <div class="song" data-song-id="song95">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/20260521.jpg">
                                 <h3>짙은 향기</h3>
                                 <p>女神➕西西里里乐队</p>
                             </div>
-                            <div class="song" onclick="playSong('song96')">
+                            <div class="song" data-song-id="song349">
+                                <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122001.jpg">
+                                <h3>心如死灰</h3>
+                                <p>女神➕西西里里乐队</p>
+                            </div>
+                            <div class="song" data-song-id="song350">
+                                <img src="https://img.no911happystarfile.dpdns.org/SongCover/20260613.jpg">
+                                <h3>어둠속의미소（求你不要这样）</h3>
+                                <p>女神➕西西里里乐队</p>
+                            </div>
+                        </div>
+
+                        <div id="coverPlaylist" class="playlist">
+                            <div class="song" data-song-id="song39">
+                                <img src="https://img.no911happystarfile.dpdns.org/SongCover/20260207.jpg">
+                                <h3>故人词</h3>
+                                <p>LLY</p>
+                            </div>
+                            <div class="song" data-song-id="song89">
+                                <img src="https://img.no911happystarfile.dpdns.org/SongCover/20260504.jpg">
+                                <h3>青衣</h3>
+                                <p>LLY</p>
+                            </div>
+                            <div class="song" data-song-id="song92">
+                                <img src="https://img.no911happystarfile.dpdns.org/SongCover/20260513.jpg">
+                                <h3>猜不透</h3>
+                                <p>LLY</p>
+                            </div>
+                            <div class="song" data-song-id="song94">
+                                <img src="https://img.no911happystarfile.dpdns.org/SongCover/20260517.jpg">
+                                <h3>星河叹</h3>
+                                <p>LLY</p>
+                            </div>
+                            <div class="song" data-song-id="song96">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/20260429.jpg">
                                 <h3>雪落下的声音</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song97')">
+                            <div class="song" data-song-id="song97">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/20260407.jpg">
                                 <h3>曲终人亦散</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song98')">
+                            <div class="song" data-song-id="song98">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/20260127.jpg">
                                 <h3>Know Me Too Well</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song99')">
+                            <div class="song" data-song-id="song99">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/20250704.jpg">
                                 <h3>爱情专属权</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song100')">
+                            <div class="song" data-song-id="song100">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/20250704.jpg">
                                 <h3>镇痛剂</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song101')">
+                            <div class="song" data-song-id="song101">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/20250704.jpg">
                                 <h3>苟活之重生</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song102')">
+                            <div class="song" data-song-id="song102">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/20250909.jpg">
                                 <h3>心愿便利贴</h3>
                                 <p>LLY➕室友</p>
                             </div>
-                            <div class="song" onclick="playSong('song103')">
+                            <div class="song" data-song-id="song103">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122001.jpg">
                                 <h3>他他他（朝鲜语）</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song104')">
+                            <div class="song" data-song-id="song104">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122002.jpg">
                                 <h3>他他他（朝鲜语）</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song105')">
+                            <div class="song" data-song-id="song105">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122003.jpg">
                                 <h3>他他他（中文）</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song106')">
+                            <div class="song" data-song-id="song106">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122004.jpg">
                                 <h3>when I get old</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song107')">
+                            <div class="song" data-song-id="song107">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122005.jpg">
                                 <h3>绮怀</h3>
                                 <p>LLY➕室友</p>
                             </div>
-                            <div class="song" onclick="playSong('song108')">
+                            <div class="song" data-song-id="song108">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122006.jpg">
                                 <h3>人间白首</h3>
                                 <p>室友➕LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song109')">
+                            <div class="song" data-song-id="song109">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122007.jpg">
                                 <h3>原点</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song110')">
+                            <div class="song" data-song-id="song110">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122008.jpg">
                                 <h3>只若初见</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song111')">
+                            <div class="song" data-song-id="song111">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122009.jpg">
                                 <h3>三妻四妾</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song112')">
+                            <div class="song" data-song-id="song112">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122010.jpg">
                                 <h3>断钗</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song113')">
+                            <div class="song" data-song-id="song113">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122011.jpg">
                                 <h3>星光下的梦想</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song114')">
+                            <div class="song" data-song-id="song114">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122012.jpg">
                                 <h3>情深深雨濛濛</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song115')">
+                            <div class="song" data-song-id="song115">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122013.jpg">
                                 <h3>恋爱吗姐姐</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song116')">
+                            <div class="song" data-song-id="song116">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122014.jpg">
                                 <h3>祝你爱我到天荒地老</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song117')">
+                            <div class="song" data-song-id="song117">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122015.jpg">
                                 <h3>원더우먼</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song118')">
+                            <div class="song" data-song-id="song118">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122016.jpg">
                                 <h3>昨夜风今宵月</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song119')">
+                            <div class="song" data-song-id="song119">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122017.jpg">
                                 <h3>over and over again</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song120')">
+                            <div class="song" data-song-id="song120">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122001.jpg">
                                 <h3>우리 사랑했던이</h3>
                                 <p>卷毛➕小酒窝➕LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song121')">
+                            <div class="song" data-song-id="song121">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122002.jpg">
                                 <h3>떠나지마</h3>
                                 <p>卷毛➕小酒窝➕LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song122')">
+                            <div class="song" data-song-id="song122">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122003.jpg">
                                 <h3>如愿</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song123')">
+                            <div class="song" data-song-id="song123">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122004.jpg">
                                 <h3>明月天涯</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song124')">
+                            <div class="song" data-song-id="song124">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122005.jpg">
                                 <h3>奇迹再现</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song125')">
+                            <div class="song" data-song-id="song125">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122006.jpg">
                                 <h3>为你而来</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song126')">
+                            <div class="song" data-song-id="song126">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122007.jpg">
                                 <h3>despacito</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song127')">
+                            <div class="song" data-song-id="song127">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122008.jpg">
                                 <h3>告诉桃花不必开</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song128')">
+                            <div class="song" data-song-id="song128">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122009.jpg">
                                 <h3>坏女孩</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song129')">
+                            <div class="song" data-song-id="song129">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122010.jpg">
                                 <h3>四点的海棠花未眠</h3>
                                 <p>LLY➕室友</p>
                             </div>
-                            <div class="song" onclick="playSong('song130')">
+                            <div class="song" data-song-id="song130">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122011.jpg">
                                 <h3>淤泥里的花</h3>
                                 <p>LLY（收音1）</p>
                             </div>
-                            <div class="song" onclick="playSong('song131')">
+                            <div class="song" data-song-id="song131">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122012.jpg">
                                 <h3>淤泥里的花</h3>
                                 <p>LLY（收音2）</p>
                             </div>
-                            <div class="song" onclick="playSong('song132')">
+                            <div class="song" data-song-id="song132">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122013.jpg">
                                 <h3>你走</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song133')">
+                            <div class="song" data-song-id="song133">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122014.jpg">
                                 <h3>你听不见雨的声音</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song134')">
+                            <div class="song" data-song-id="song134">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122015.jpg">
                                 <h3>心愿便利贴</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song135')">
+                            <div class="song" data-song-id="song135">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122016.jpg">
                                 <h3>心愿便利贴</h3>
                                 <p>室友</p>
                             </div>
-                            <div class="song" onclick="playSong('song136')">
+                            <div class="song" data-song-id="song136">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122017.jpg">
                                 <h3>TOOOOO BUSY</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song137')">
+                            <div class="song" data-song-id="song137">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122001.jpg">
                                 <h3>心碎的声音</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song138')">
+                            <div class="song" data-song-id="song138">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122002.jpg">
                                 <h3>恋爱百分百</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song139')">
+                            <div class="song" data-song-id="song139">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122003.jpg">
                                 <h3>别让爱褪色</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song140')">
+                            <div class="song" data-song-id="song140">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122005.jpg">
                                 <h3>小半</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song141')">
+                            <div class="song" data-song-id="song141">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122006.jpg">
                                 <h3>离人</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song142')">
+                            <div class="song" data-song-id="song142">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122007.jpg">
                                 <h3>안녕</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song143')">
+                            <div class="song" data-song-id="song143">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122008.jpg">
                                 <h3>九万字</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song144')">
+                            <div class="song" data-song-id="song144">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122009.jpg">
                                 <h3>月光</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song145')">
+                            <div class="song" data-song-id="song145">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122010.jpg">
                                 <h3>空空如也</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song146')">
+                            <div class="song" data-song-id="song146">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122011.jpg">
                                 <h3>抽象告白</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song147')">
+                            <div class="song" data-song-id="song147">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122012.jpg">
                                 <h3>遇见</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song148')">
+                            <div class="song" data-song-id="song148">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122013.jpg">
                                 <h3>迷人的危险</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song149')">
+                            <div class="song" data-song-id="song149">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122014.jpg">
                                 <h3>虚拟</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song150')">
+                            <div class="song" data-song-id="song150">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122015.jpg">
                                 <h3>走马</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song151')">
+                            <div class="song" data-song-id="song151">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2026013001.jpg">
                                 <h3>Love you like a love song</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song152')">
+                            <div class="song" data-song-id="song152">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2026013002.jpg">
                                 <h3>再见的，不见的</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song153')">
+                            <div class="song" data-song-id="song153">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2026013003.jpg">
                                 <h3>他他他（双语版）</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song154')">
+                            <div class="song" data-song-id="song154">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2026013004.jpg">
                                 <h3>누난 너무 예뻐</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song155')">
+                            <div class="song" data-song-id="song155">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2026013005.jpg">
                                 <h3>第57次取消发送</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song156')">
+                            <div class="song" data-song-id="song156">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025062601.jpg">
                                 <h3>你想要的</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song157')">
+                            <div class="song" data-song-id="song157">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025062602.jpg">
                                 <h3>壁上观</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song158')">
+                            <div class="song" data-song-id="song158">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025062603.jpg">
                                 <h3>何以歌</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song159')">
+                            <div class="song" data-song-id="song159">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025062604.jpg">
                                 <h3>就是爱你</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song160')">
+                            <div class="song" data-song-id="song160">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025062605.jpg">
                                 <h3>别让爱凋落</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song161')">
+                            <div class="song" data-song-id="song161">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025062606.jpg">
                                 <h3>李白</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song162')">
+                            <div class="song" data-song-id="song162">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025062607.jpg">
                                 <h3>公主殿下</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song163')">
+                            <div class="song" data-song-id="song163">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122001.jpg">
                                 <h3>STORIE BREVI</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song164')">
+                            <div class="song" data-song-id="song164">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025062609.jpg">
                                 <h3>千年</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song165')">
+                            <div class="song" data-song-id="song165">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025062610.jpg">
                                 <h3>美人鱼</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song166')">
+                            <div class="song" data-song-id="song166">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025062611.jpg">
                                 <h3>江上晚风吟</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song167')">
+                            <div class="song" data-song-id="song167">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122002.jpg">
                                 <h3>Way Back Home</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song168')">
+                            <div class="song" data-song-id="song168">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025062613.jpg">
                                 <h3>不值得</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song169')">
+                            <div class="song" data-song-id="song169">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025062614.jpg">
                                 <h3>若梦</h3>
                                 <p>LLY➕检讨</p>
                             </div>
-                            <div class="song" onclick="playSong('song170')">
+                            <div class="song" data-song-id="song170">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122003.jpg">
                                 <h3>나의 작은 기적</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song171')">
+                            <div class="song" data-song-id="song171">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025062616.jpg">
                                 <h3>一个备胎而已</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song172')">
+                            <div class="song" data-song-id="song172">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025062617.jpg">
                                 <h3>不甘</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song173')">
+                            <div class="song" data-song-id="song173">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025062618.jpg">
                                 <h3>湮灭</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song174')">
+                            <div class="song" data-song-id="song174">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025062619.jpg">
                                 <h3>夏夜最后的烟火</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song175')">
+                            <div class="song" data-song-id="song175">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025062620.jpg">
                                 <h3>消散对白</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song176')">
+                            <div class="song" data-song-id="song176">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025062621.jpg">
                                 <h3>两难</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song177')">
+                            <div class="song" data-song-id="song177">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025062622.jpg">
                                 <h3>金玉良缘</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song178')">
+                            <div class="song" data-song-id="song178">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122001.jpg">
                                 <h3>stay with me</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song179')">
+                            <div class="song" data-song-id="song179">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122002.jpg">
                                 <h3>The Aay I Still Love You</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song180')">
+                            <div class="song" data-song-id="song180">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122003.jpg">
                                 <h3>锦鲤抄</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song181')">
+                            <div class="song" data-song-id="song181">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122004.jpg">
                                 <h3>茶花开了</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song182')">
+                            <div class="song" data-song-id="song182">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122005.jpg">
                                 <h3>等不到的等待</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song183')">
+                            <div class="song" data-song-id="song183">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122006.jpg">
                                 <h3>处处吻</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song184')">
+                            <div class="song" data-song-id="song184">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122007.jpg">
                                 <h3>一剑为红颜</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song185')">
+                            <div class="song" data-song-id="song185">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122008.jpg">
                                 <h3>白桦林</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song186')">
+                            <div class="song" data-song-id="song186">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122009.jpg">
                                 <h3>最美的颜色</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song187')">
+                            <div class="song" data-song-id="song187">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122010.jpg">
                                 <h3>玫瑰枯萎在窗台</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song188')">
+                            <div class="song" data-song-id="song188">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122011.jpg">
                                 <h3>我们说好的</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song189')">
+                            <div class="song" data-song-id="song189">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122012.jpg">
                                 <h3>相思</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song190')">
+                            <div class="song" data-song-id="song190">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122013.jpg">
                                 <h3>特别对待</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song191')">
+                            <div class="song" data-song-id="song191">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122001.jpg">
                                 <h3>说谎的乌鸦</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song192')">
+                            <div class="song" data-song-id="song192">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122002.jpg">
                                 <h3>仙谣</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song193')">
+                            <div class="song" data-song-id="song193">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122003.jpg">
                                 <h3>风过谢桃花</h3>
                                 <p>LLY➕室友</p>
                             </div>
-                            <div class="song" onclick="playSong('song194')">
+                            <div class="song" data-song-id="song194">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122004.jpg">
                                 <h3>致爱人</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song195')">
+                            <div class="song" data-song-id="song195">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122005.jpg">
                                 <h3>星河叹</h3>
                                 <p>小酒窝➕LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song196')">
+                            <div class="song" data-song-id="song196">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122006.jpg">
                                 <h3>洛希极限</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song197')">
+                            <div class="song" data-song-id="song197">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122007.jpg">
                                 <h3>座位</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song198')">
+                            <div class="song" data-song-id="song198">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122008.jpg">
                                 <h3>水水大作（忘记名字了，致歉）</h3>
                                 <p>水水</p>
                             </div>
-                            <div class="song" onclick="playSong('song199')">
+                            <div class="song" data-song-id="song199">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/20260107.jpg">
                                 <h3>同花顺</h3>
                                 <p>LLY（收音1）</p>
                             </div>
-                            <div class="song" onclick="playSong('song200')">
+                            <div class="song" data-song-id="song200">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/20260107.jpg">
                                 <h3>同花顺</h3>
                                 <p>LLY（收音2）</p>
                             </div>
-                            <div class="song" onclick="playSong('song201')">
+                            <div class="song" data-song-id="song201">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/20251215.jpg">
                                 <h3>心如止水</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song202')">
+                            <div class="song" data-song-id="song202">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122201.jpg">
                                 <h3>执迷不悟</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song203')">
+                            <div class="song" data-song-id="song203">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122202.jpg">
                                 <h3>小雨</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song204')">
+                            <div class="song" data-song-id="song204">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122203.jpg">
                                 <h3>我还记得那天</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song205')">
+                            <div class="song" data-song-id="song205">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122204.jpg">
                                 <h3>白羊</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song206')">
+                            <div class="song" data-song-id="song206">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122205.jpg">
                                 <h3>处处吻</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song207')">
+                            <div class="song" data-song-id="song207">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122206.jpg">
                                 <h3>月亮代表我的心</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song208')">
+                            <div class="song" data-song-id="song208">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122207.jpg">
                                 <h3>我只在乎你</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song209')">
+                            <div class="song" data-song-id="song209">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122301.jpg">
                                 <h3>把耳朵叫醒</h3>
                                 <p>小酒窝</p>
                             </div>
-                            <div class="song" onclick="playSong('song210')">
+                            <div class="song" data-song-id="song210">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122302.jpg">
                                 <h3>舍得</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song211')">
+                            <div class="song" data-song-id="song211">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122303.jpg">
                                 <h3>说散就散</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song212')">
+                            <div class="song" data-song-id="song212">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122304.jpg">
                                 <h3>折断玫瑰</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song213')">
+                            <div class="song" data-song-id="song213">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122305.jpg">
                                 <h3>이젠안녕</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song214')">
+                            <div class="song" data-song-id="song214">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122306.jpg">
                                 <h3>体面</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song215')">
+                            <div class="song" data-song-id="song215">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122307.jpg">
                                 <h3>물고기 자리</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song216')">
+                            <div class="song" data-song-id="song216">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122308.jpg">
                                 <h3>为时已晚</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song217')">
+                            <div class="song" data-song-id="song217">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122309.jpg">
                                 <h3>别怕我伤心</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song218')">
+                            <div class="song" data-song-id="song218">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122401.jpg">
                                 <h3>九张机</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song219')">
+                            <div class="song" data-song-id="song219">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122402.jpg">
                                 <h3>千古</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song220')">
+                            <div class="song" data-song-id="song220">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122403.jpg">
                                 <h3>爱殇</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song221')">
+                            <div class="song" data-song-id="song221">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122404.jpg">
                                 <h3>我们的纪念</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song222')">
+                            <div class="song" data-song-id="song222">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122405.jpg">
                                 <h3>消愁</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song223')">
+                            <div class="song" data-song-id="song223">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122406.jpg">
                                 <h3>눈 속에 묻힌 이름</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song224')">
+                            <div class="song" data-song-id="song224">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122407.jpg">
                                 <h3>太晚才明白</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song225')">
+                            <div class="song" data-song-id="song225">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122408.jpg">
                                 <h3>不染</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song226')">
+                            <div class="song" data-song-id="song226">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122409.jpg">
                                 <h3>今昔</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song227')">
+                            <div class="song" data-song-id="song227">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122410.jpg">
                                 <h3>一生等你</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song228')">
+                            <div class="song" data-song-id="song228">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122411.jpg">
                                 <h3>喜欢你</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song229')">
+                            <div class="song" data-song-id="song229">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122412.jpg">
                                 <h3>献天缘</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song230')">
+                            <div class="song" data-song-id="song230">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122413.jpg">
                                 <h3>麻醉师</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song231')">
+                            <div class="song" data-song-id="song231">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122414.jpg">
                                 <h3>浪人琵琶</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song232')">
+                            <div class="song" data-song-id="song232">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122001.jpg">
                                 <h3>空空如也</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song233')">
+                            <div class="song" data-song-id="song233">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122002.jpg">
                                 <h3>贝加尔湖畔</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song234')">
+                            <div class="song" data-song-id="song234">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122003.jpg">
                                 <h3>piano</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song235')">
+                            <div class="song" data-song-id="song235">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122004.jpg">
                                 <h3>白金刻度</h3>
                                 <p>水水</p>
                             </div>
-                            <div class="song" onclick="playSong('song236')">
+                            <div class="song" data-song-id="song236">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122005.jpg">
                                 <h3>岸边客</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song237')">
+                            <div class="song" data-song-id="song237">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122006.jpg">
                                 <h3>起风了（含彩蛋）</h3>
                                 <p>LLY➕小酒窝➕LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song238')">
+                            <div class="song" data-song-id="song238">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122007.jpg">
                                 <h3>无情画</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song239')">
+                            <div class="song" data-song-id="song239">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122008.jpg">
                                 <h3>顿啦 爱你</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song240')">
+                            <div class="song" data-song-id="song240">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122009.jpg">
                                 <h3>忆江南</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song241')">
+                            <div class="song" data-song-id="song241">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122010.jpg">
                                 <h3>谪仙</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song242')">
+                            <div class="song" data-song-id="song242">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122011.jpg">
                                 <h3>机器铃 砍菜刀</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song243')">
+                            <div class="song" data-song-id="song243">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122012.jpg">
                                 <h3>种果无果</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song244')">
+                            <div class="song" data-song-id="song244">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122013.jpg">
                                 <h3>天下</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song245')">
+                            <div class="song" data-song-id="song245">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122014.jpg">
                                 <h3>五块烟</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song246')">
+                            <div class="song" data-song-id="song246">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2026021307.jpg">
                                 <h3>祝你爱我到天荒地老</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song247')">
+                            <div class="song" data-song-id="song247">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122016.jpg">
                                 <h3>小三</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song248')">
+                            <div class="song" data-song-id="song248">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2026021309.jpg">
                                 <h3>爱的华尔兹</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song249')">
+                            <div class="song" data-song-id="song249">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122001.jpg">
                                 <h3>半山腰</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song250')">
+                            <div class="song" data-song-id="song250">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122002.jpg">
                                 <h3>风催雨</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song251')">
+                            <div class="song" data-song-id="song251">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122003.jpg">
                                 <h3>Darling</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song252')">
+                            <div class="song" data-song-id="song252">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2026021313.jpg">
                                 <h3>多幸运</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song253')">
+                            <div class="song" data-song-id="song253">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122001.jpg">
                                 <h3>姐姐我想得到你（含彩蛋）</h3>
                                 <p>女神➕西西里里乐队➕LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song254')">
+                            <div class="song" data-song-id="song254">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122002.jpg">
                                 <h3>Always Remember Us This Way</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song255')">
+                            <div class="song" data-song-id="song255">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122003.jpg">
                                 <h3>First Love</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song256')">
+                            <div class="song" data-song-id="song256">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122004.jpg">
                                 <h3>HEAVEN</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song257')">
+                            <div class="song" data-song-id="song257">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122005.jpg">
                                 <h3>보여줄게</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song258')">
+                            <div class="song" data-song-id="song258">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122006.jpg">
                                 <h3>Jazz Bar</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song259')">
+                            <div class="song" data-song-id="song259">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122007.jpg">
                                 <h3>Let Me Down Slowly</h3>
                                 <p>室友</p>
                             </div>
-                            <div class="song" onclick="playSong('song260')">
+                            <div class="song" data-song-id="song260">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122008.jpg">
                                 <h3>Ma boo</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song261')">
+                            <div class="song" data-song-id="song261">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122009.jpg">
                                 <h3>Nobody</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song262')">
+                            <div class="song" data-song-id="song262">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122010.jpg">
                                 <h3>Starboy</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song263')">
+                            <div class="song" data-song-id="song263">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122011.jpg">
                                 <h3>爱</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song264')">
+                            <div class="song" data-song-id="song264">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122012.jpg">
                                 <h3>爱的牢笼</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song265')">
+                            <div class="song" data-song-id="song265">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122013.jpg">
                                 <h3>暗示分离</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song266')">
+                            <div class="song" data-song-id="song266">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122014.jpg">
                                 <h3>黯然销魂</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song267')">
+                            <div class="song" data-song-id="song267">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122015.jpg">
                                 <h3>巴赫旧约</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song268')">
+                            <div class="song" data-song-id="song268">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122016.jpg">
                                 <h3>白夜</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song269')">
+                            <div class="song" data-song-id="song269">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122017.jpg">
                                 <h3>전화하지마</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song270')">
+                            <div class="song" data-song-id="song270">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122001.jpg">
                                 <h3>别怕我伤心</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song271')">
+                            <div class="song" data-song-id="song271">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122002.jpg">
                                 <h3>并肩为家</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song272')">
+                            <div class="song" data-song-id="song272">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122003.jpg">
                                 <h3>不负人间</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song273')">
+                            <div class="song" data-song-id="song273">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122004.jpg">
                                 <h3>不做情人</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song274')">
+                            <div class="song" data-song-id="song274">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122005.jpg">
                                 <h3>不做无法实现的梦</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song275')">
+                            <div class="song" data-song-id="song275">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122006.jpg">
                                 <h3>差点（朝鲜语）</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song276')">
+                            <div class="song" data-song-id="song276">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122007.jpg">
                                 <h3>痴情冢</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song277')">
+                            <div class="song" data-song-id="song277">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122008.jpg">
                                 <h3>穿过一千公里找到你</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song278')">
+                            <div class="song" data-song-id="song278">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122009.jpg">
                                 <h3>辞九门回忆</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song279')">
+                            <div class="song" data-song-id="song279">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122010.jpg">
                                 <h3>此生不换</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song280')">
+                            <div class="song" data-song-id="song280">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122011.jpg">
                                 <h3>典狱司</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song281')">
+                            <div class="song" data-song-id="song281">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122012.jpg">
                                 <h3>动物世界</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song282')">
+                            <div class="song" data-song-id="song282">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122013.jpg">
                                 <h3>放晴</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song283')">
+                            <div class="song" data-song-id="song283">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122014.jpg">
                                 <h3>放生</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song284')">
+                            <div class="song" data-song-id="song284">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122015.jpg">
                                 <h3>该死的懦弱</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song285')">
+                            <div class="song" data-song-id="song285">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122016.jpg">
                                 <h3>归去来兮</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song286')">
+                            <div class="song" data-song-id="song286">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122017.jpg">
                                 <h3>桂花谣</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song287')">
+                            <div class="song" data-song-id="song287">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122001.jpg">
                                 <h3>和最初一样</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song288')">
+                            <div class="song" data-song-id="song288">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122002.jpg">
                                 <h3>画心</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song289')">
+                            <div class="song" data-song-id="song289">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122003.jpg">
                                 <h3>回不来</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song290')">
+                            <div class="song" data-song-id="song290">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122004.jpg">
                                 <h3>活色生香</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song291')">
+                            <div class="song" data-song-id="song291">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122005.jpg">
                                 <h3>讲真的</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song292')">
+                            <div class="song" data-song-id="song292">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122006.jpg">
                                 <h3>来啊</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song293')">
+                            <div class="song" data-song-id="song293">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122007.jpg">
                                 <h3>另一个时空的你</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song294')">
+                            <div class="song" data-song-id="song294">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122008.jpg">
                                 <h3>六月的雨</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song295')">
+                            <div class="song" data-song-id="song295">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122009.jpg">
                                 <h3>笼中鸟</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song296')">
+                            <div class="song" data-song-id="song296">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122010.jpg">
                                 <h3>路灯下的微光</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song297')">
+                            <div class="song" data-song-id="song297">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122011.jpg">
                                 <h3>面具</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song298')">
+                            <div class="song" data-song-id="song298">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122012.jpg">
                                 <h3>难得有情人</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song299')">
+                            <div class="song" data-song-id="song299">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122013.jpg">
                                 <h3>难生恨</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song300')">
+                            <div class="song" data-song-id="song300">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122014.jpg">
                                 <h3>闹够了没有</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song301')">
+                            <div class="song" data-song-id="song301">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122015.jpg">
                                 <h3>你眼里我有多差</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song302')">
+                            <div class="song" data-song-id="song302">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122016.jpg">
                                 <h3>懦弱</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song303')">
+                            <div class="song" data-song-id="song303">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122017.jpg">
                                 <h3>女孩</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song304')">
+                            <div class="song" data-song-id="song304">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122001.jpg">
                                 <h3>菩提偈</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song305')">
+                            <div class="song" data-song-id="song305">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122002.jpg">
                                 <h3>七个访客</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song306')">
+                            <div class="song" data-song-id="song306">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122003.jpg">
                                 <h3>七月七日晴</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song307')">
+                            <div class="song" data-song-id="song307">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122004.jpg">
                                 <h3>凄美地</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song308')">
+                            <div class="song" data-song-id="song308">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122005.jpg">
                                 <h3>千年泪</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song309')">
+                            <div class="song" data-song-id="song309">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122006.jpg">
                                 <h3>千年之恋</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song310')">
+                            <div class="song" data-song-id="song310">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122007.jpg">
                                 <h3>千秋迭梦</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song311')">
+                            <div class="song" data-song-id="song311">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122008.jpg">
                                 <h3>青城山下白素贞</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song312')">
+                            <div class="song" data-song-id="song312">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122009.jpg">
                                 <h3>青玉恋</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song313')">
+                            <div class="song" data-song-id="song313">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122010.jpg">
                                 <h3>情骨</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song314')">
+                            <div class="song" data-song-id="song314">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122011.jpg">
                                 <h3>全世界都快乐除了我自己</h3>
                                 <p>LLY➕小叔</p>
                             </div>
-                            <div class="song" onclick="playSong('song315')">
+                            <div class="song" data-song-id="song315">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122012.jpg">
                                 <h3>如果爱能早些说出来</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song316')">
+                            <div class="song" data-song-id="song316">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122013.jpg">
                                 <h3>如果爱忘了</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song317')">
+                            <div class="song" data-song-id="song317">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122014.jpg">
                                 <h3>山外小楼夜听雨</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song318')">
+                            <div class="song" data-song-id="song318">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122015.jpg">
                                 <h3>韶华与共</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song319')">
+                            <div class="song" data-song-id="song319">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122016.jpg">
                                 <h3>时间煮雨</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song320')">
+                            <div class="song" data-song-id="song320">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122017.jpg">
                                 <h3>是不是爱情</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song321')">
+                            <div class="song" data-song-id="song321">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122001.jpg">
                                 <h3>思慕</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song322')">
+                            <div class="song" data-song-id="song322">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122002.jpg">
                                 <h3>叹云兮</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song323')">
+                            <div class="song" data-song-id="song323">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122003.jpg">
                                 <h3>天若有情</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song324')">
+                            <div class="song" data-song-id="song324">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122004.jpg">
                                 <h3>听夜雨</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song325')">
+                            <div class="song" data-song-id="song325">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122005.jpg">
                                 <h3>你怎么忘了你先说的爱我</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song326')">
+                            <div class="song" data-song-id="song326">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122006.jpg">
                                 <h3>问明月</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song327')">
+                            <div class="song" data-song-id="song327">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122007.jpg">
                                 <h3>我的一个道姑朋友</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song328')">
+                            <div class="song" data-song-id="song328">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122008.jpg">
                                 <h3>我和我的祖国</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song329')">
+                            <div class="song" data-song-id="song329">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122009.jpg">
                                 <h3>我走后</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song330')">
+                            <div class="song" data-song-id="song330">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122010.jpg">
                                 <h3>할 수 없는 일</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song331')">
+                            <div class="song" data-song-id="song331">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122011.jpg">
                                 <h3>嚣张</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song332')">
+                            <div class="song" data-song-id="song332">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122012.jpg">
                                 <h3>小可爱</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song333')">
+                            <div class="song" data-song-id="song333">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122013.jpg">
                                 <h3>心之火</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song334')">
+                            <div class="song" data-song-id="song334">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122014.jpg">
                                 <h3>循迹</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song335')">
+                            <div class="song" data-song-id="song335">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122015.jpg">
                                 <h3>烟熏妆</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song336')">
+                            <div class="song" data-song-id="song336">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122016.jpg">
                                 <h3>눈, 코, 입</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song337')">
+                            <div class="song" data-song-id="song337">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122017.jpg">
                                 <h3>一爱难求</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song338')">
+                            <div class="song" data-song-id="song338">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122001.jpg">
                                 <h3>一时的选择</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song339')">
+                            <div class="song" data-song-id="song339">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122002.jpg">
                                 <h3>月半弯</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song340')">
+                            <div class="song" data-song-id="song340">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122003.jpg">
                                 <h3>月半小夜曲</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song341')">
+                            <div class="song" data-song-id="song341">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122004.jpg">
                                 <h3>月下起舞</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song342')">
+                            <div class="song" data-song-id="song342">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122005.jpg">
                                 <h3>月牙湾</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song343')">
+                            <div class="song" data-song-id="song343">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122006.jpg">
                                 <h3>越爱越推开</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song344')">
+                            <div class="song" data-song-id="song344">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122007.jpg">
                                 <h3>怎么说我不爱你</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song345')">
+                            <div class="song" data-song-id="song345">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122008.jpg">
                                 <h3>长相思</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song346')">
+                            <div class="song" data-song-id="song346">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122009.jpg">
                                 <h3>转身即心痛（双声线版）</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song347')">
+                            <div class="song" data-song-id="song347">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122010.jpg">
                                 <h3>追梦人</h3>
                                 <p>LLY</p>
                             </div>
-                            <div class="song" onclick="playSong('song348')">
+                            <div class="song" data-song-id="song348">
                                 <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122011.jpg">
                                 <h3>流星雨又来临</h3>
+                                <p>LLY</p>
+                            </div>
+                            <div class="song" data-song-id="song351">
+                                <img src="https://img.no911happystarfile.dpdns.org/SongCover/20260526.jpg">
+                                <h3>一九二零</h3>
+                                <p>LLY</p>
+                            </div>
+                            <div class="song" data-song-id="song352">
+                                <img src="https://img.no911happystarfile.dpdns.org/SongCover/20260527.jpg">
+                                <h3>主角</h3>
+                                <p>LLY</p>
+                            </div>
+                            <div class="song" data-song-id="song353">
+                                <img src="https://img.no911happystarfile.dpdns.org/SongCover/2025122011.jpg">
+                                <h3>痒</h3>
+                                <p>LLY（两种收音）</p>
+                            </div>
+                            <div class="song" data-song-id="song354">
+                                <img src="https://img.no911happystarfile.dpdns.org/SongCover/20260610.jpg">
+                                <h3>等雨停下</h3>
+                                <p>LLY</p>
+                            </div>
+                            <div class="song" data-song-id="song355">
+                                <img src="https://img.no911happystarfile.dpdns.org/SongCover/20260611.jpg">
+                                <h3>春涧</h3>
                                 <p>LLY</p>
                             </div>
                         </div>
@@ -3427,7 +3548,6 @@
                         <source id="audioSource" src="" type="audio/mpeg">
                         您的浏览器不支持音频元素。
                     </audio>
-                    <!-- 紧凑型播放模式控制 -->
                     <div class="mode-selector-compact">
                         <button class="mode-button-compact active" data-mode="order" title="顺序播放">
                             <svg class="icon-compact" viewBox="0 0 24 24">
@@ -3448,7 +3568,6 @@
                     </div>
                 </div>
             </div>
-            
         </div>
 
         
@@ -4052,7 +4171,7 @@
                 2025.12.02 - 不小心把蓝发帅哥撞进手推车里推走了…… - <br>
                 2025.12.03 - 前男友和暧昧对象干起来了 - <br>
                 2025.12.03 - 因为不想我为难前男友和追求者在一起了 - <br>
-                2025.12.03 - (）入飞飞的÷男音 - <br>
+                2025.12.03 - ()入飞飞的÷男音 - <br>
                 2025.12.04 - 合集4 - <br>
                 2025.12.04 - 被女同学点了 - <br>
                 2025.12.04 - 因为太帅我姐两个追求者都把我当情敌了 - <br>
@@ -4470,6 +4589,52 @@
                 2026.05.22 - 小姐姐走路三回头看我 撞玻璃墙了 - <br>
                 2026.05.22 - 搭讪帅哥后又看上他朋友了 他朋友好帅啊天 - <br>
                 2026.05.23 - 当着我姐的面被金发帅哥要了 - <br>
+                2026.05.24 - 别人都在看我，因为我裤腰上挂了个苦茶 - <br>
+                2026.05.24 - 被小孩哥夸了五遍 你长得真帅 - <br>
+                2026.05.25 - 挖了两小时的蒜 发现是邻居的地 - <br>
+                2026.05.26 - 这个朋友好帅啊天 - <br>
+                2026.05.26 - 看帖 总人物介绍表 - <br>
+                2026.05.26 - 与硝烟共舞的自由 - <br>
+                2026.05.26 - 本人男今年42.8岁 她们都说我老来俏 - <br>
+                2026.05.27 - 主角，带耳机听 - <br>
+                2026.05.28 - 看到一哥们跪榴莲跟他女朋友道歉 - <br>
+                2026.05.29 - 打球被小姐姐吹口哨了 - <br>
+                2026.05.30 - 胸肌刚练完扣子扣了一半就被人埋了 - <br>
+                2026.05.30 - 为了看帅哥含泪点了十几杯星巴克 - <br>
+                2026.05.31 - 为了看帅哥含泪点了十几杯星巴克 - <br>
+                2026.06.04 - 薅住了帅哥的领带一起摔进了鱼池里 - <br>
+                2026.06.04 - 帅就帅吧又不能当饭吃 - <br>
+                2026.06.05 - 替室友系安全带 被小姐姐错位视觉误会… - <br>
+                2026.06.05 - 哦 - <br>
+                2026.06.06 - 当表妹知道我又被当模子哥点了时 - <br>
+                2026.06.06 - 好家伙现在更帅的老师都不敢认了 - <br>
+                2026.06.06 - 减肥变帅后 姥爷以为我是我姐的男朋友 - <br>
+                2026.06.07 - 早餐小孩带了一群小孩来看我说我帅色可餐 - <br>
+                2026.06.07 - 排队碰到一个帅哥搭讪我 说我比他帅 - <br>
+                2026.06.08 - 笑亖我了这人 - <br>
+                2026.06.08 - 在电梯里被很多气球崩了大扔子 - <br>
+                2026.06.09 - 白衬衫西裤带着耳机雨中漫步的忧郁顶帅 - <br>
+                2026.06.09 - 带耳机n - <br>
+                2026.06.09 - 出去才发现露背装穿反了穿到前面来了 - <br>
+                2026.06.10 - 被甜妹夸你的眼睛好好看 鼻子嘴巴喉结 - <br>
+                2026.06.10 - 打球又被帅哥问有没有对象了我 - <br>
+                2026.06.10 - 新学的 - <br>
+                2026.06.11 - 给网恋女友打一个电话店员小帅手机就响一次 - <br>
+                2026.06.11 - 这谁听的出来 - <br>
+                2026.06.12 - 好久以前的室友合唱 - <br>
+                2026.06.12 - 过度打扮被人问我和朋友们是哪个会所的 - <br>
+                2026.06.12 - 窝烤 - <br>
+                2026.06.12 - 我真不行了我再也不玩抽象了 - <br>
+                2026.06.12 - 我忍 - <br>
+                2026.06.12 - 东北小姐姐还说以后跟姐混，姐带你长长见识 - <br>
+                2026.06.13 - 被好久不见的学长啾咪了 - <br>
+                2026.06.13 - 他现在是我的弟媳 - <br>
+                2026.06.13 - 我这条陆鲤鱼 莫非真是 陆鲤鱼 - <br>
+                2026.06.13 - 听着睡 - <br>
+                2026.06.14 - 此男到底想干啥吧 - <br>
+                2026.06.14 - 9.9分哥哥 - <br>
+                2026.06.14 - 被室友的波士顿龙虾夹了两瓣翘臀 - <br>
+                2026.06.15 - 俯卧撑的时候室友坐在了我腰上 - <br>
             </div>
         </div>
     </div>
@@ -5270,6 +5435,136 @@
 
         
         // 图片数据源
+        // ================== 双视角情感人物数据源 ==================
+        // const perspectiveData = {
+        //     // 视角一：他们眼里的 LLY
+        //     theySeeLly: {
+        //         xixilili: {
+        //             text: "西西里里",
+        //             images: [
+        //                 'https://img.no911happystarfile.dpdns.org/PeopleColumns/xixilili/shiyou.jpg'
+        //             ]
+        //         },
+        //         friends: {
+        //             text: "其他好朋友",
+        //             images: [
+        //                 'https://img.no911happystarfile.dpdns.org/PeopleColumns/friends/cuncao.jpg'
+        //             ]
+        //         },
+        //         relatives: {
+        //             text: "亲戚系列",
+        //             images: [
+        //                 'https://img.no911happystarfile.dpdns.org/PeopleColumns/relatives/sy_sis.jpg'
+        //             ]
+        //         }
+        //     },
+        //     // 视角二：LLY 眼里的他们
+        //     llySeesThem: {
+        //         xixilili: {
+        //             text: "西西里里",
+        //             images: [
+        //                 'https://img.no911happystarfile.dpdns.org/PeopleColumns/xixilili/xiaojiantao.jpg'
+        //             ]
+        //         },
+        //         friends: {
+        //             text: "其他好朋友",
+        //             images: [
+        //                 'https://img.no911happystarfile.dpdns.org/PeopleColumns/friends/xiaoa.jpg'
+        //             ]
+        //         },
+        //         relatives: {
+        //             text: "亲戚系列",
+        //             images: [
+        //                 'https://img.no911happystarfile.dpdns.org/PeopleColumns/relatives/xinxin.jpg'
+        //             ]
+        //         }
+        //     }
+        // };
+
+        // let carouselIndex = 0;
+        // const carouselInner = document.querySelector('.carousel-inner');
+
+        // // 2. 联动核心函数 A：当切换“谁看谁”时，动态给第二个下拉框注入对应的中文分类
+        // function initSecondarySelect() {
+        //     const mainSelect = document.getElementById('viewPerspectiveSelect');
+        //     const subSelect = document.getElementById('imageSourceSelect');
+        //     const currentPerspective = mainSelect.value; // 获取当前选的是 theySeeLly 还是 llySeesThem
+            
+        //     // 先清空次级下拉框里的老选项
+        //     subSelect.innerHTML = '';
+            
+        //     // 提取当前大视角下的所有子圈子
+        //     const categories = perspectiveData[currentPerspective];
+        //     for (let key in categories) {
+        //         const option = document.createElement('option');
+        //         option.value = key;                        // 赋值内部标识（如 xixilili）
+        //         option.textContent = categories[key].text; // 赋值页面显示的漂亮中文名
+        //         subSelect.appendChild(option);
+        //     }
+            
+        //     // 分类目录刷新后，立即去触发图片重绘，并把图片切回第一张
+        //     changeImageSource();
+        // }
+
+        // // 3. 联动核心函数 B：根据两个下拉框的组合结果，把对应数组里的图片渲染到轮播图中
+        // function changeImageSource() {
+        //     const mainSelect = document.getElementById('viewPerspectiveSelect');
+        //     const subSelect = document.getElementById('imageSourceSelect');
+            
+        //     const currentPerspective = mainSelect.value;
+        //     const currentCategory = subSelect.value;
+            
+        //     // 防御性策略：确保数据存在，防止初始化时产生短暂的闪烁报错
+        //     if (!currentPerspective || !currentCategory) return;
+            
+        //     // 抓取对应的图片 URL 数组
+        //     const activeImages = perspectiveData[currentPerspective][currentCategory].images;
+            
+        //     // 开始清空并重新生成 HTML 轮播项
+        //     carouselInner.innerHTML = '';
+        //     activeImages.forEach(src => {
+        //         const item = document.createElement('div');
+        //         item.className = 'carousel-item';
+        //         // 自动注入延迟加载属性，大幅度减轻首页加载时的带宽卡顿问题
+        //         item.innerHTML = `<img src="${src}" alt="memory memory" loading="lazy">`;
+        //         carouselInner.appendChild(item);
+        //     });
+            
+        //     // 重置索引到首张照片，并刷新容器位置
+        //     carouselIndex = 0;
+        //     updateCarousel();
+        // }
+
+        // // 4. 控制逻辑：负责滑动容器
+        // function updateCarousel() {
+        //     carouselInner.style.transform = `translateX(-${carouselIndex * 100}%)`;
+        // }
+
+        // // 5. 挂载入口：等网页全部加载完毕后，自动运转这套系统
+        // document.addEventListener('DOMContentLoaded', function() {
+        //     // 自动运转二级菜单生成程序
+        //     initSecondarySelect();
+            
+        //     // 重新接管左侧“上一张”按钮的点击事件 [cite: 650]
+        //     document.querySelector('.carousel-control.prev').onclick = function() {
+        //         const mainSelect = document.getElementById('viewPerspectiveSelect');
+        //         const subSelect = document.getElementById('imageSourceSelect');
+        //         const imagesList = perspectiveData[mainSelect.value][subSelect.value].images;
+                
+        //         carouselIndex = (carouselIndex - 1 + imagesList.length) % imagesList.length;
+        //         updateCarousel();
+        //     };
+            
+        //     // 重新接管右侧“下一张”按钮的点击事件 [cite: 651]
+        //     document.querySelector('.carousel-control.next').onclick = function() {
+        //         const mainSelect = document.getElementById('viewPerspectiveSelect');
+        //         const subSelect = document.getElementById('imageSourceSelect');
+        //         const imagesList = perspectiveData[mainSelect.value][subSelect.value].images;
+                
+        //         carouselIndex = (carouselIndex + 1) % imagesList.length;
+        //         updateCarousel();
+        //     };
+        // });
         const imageSources = {
             default: [
                 'https://img.no911happystarfile.dpdns.org/PeopleColumns/lly.jpg'
@@ -5709,183 +6004,128 @@
             song345: 'https://img.no911happystarfile.dpdns.org/Song/2026021492.mp3',
             song346: 'https://img.no911happystarfile.dpdns.org/Song/2026021493.mp3',
             song347: 'https://img.no911happystarfile.dpdns.org/Song/2026021494.mp3',
-            song348: 'https://img.no911happystarfile.dpdns.org/Song/2026021601.mp3'
+            song348: 'https://img.no911happystarfile.dpdns.org/Song/2026021601.mp3',
+            song349: 'https://img.no911happystarfile.dpdns.org/Song/20260608.mp3',
+            song350: 'https://img.no911happystarfile.dpdns.org/Song/20260613.mp3',
+            song351: 'https://img.no911happystarfile.dpdns.org/Song/20260526.mp3',
+            song352: 'https://img.no911happystarfile.dpdns.org/Song/20260527.mp3',
+            song353: 'https://img.no911happystarfile.dpdns.org/Song/20260605.mp3',
+            song354: 'https://img.no911happystarfile.dpdns.org/Song/20260610.mp3',
+            song355: 'https://img.no911happystarfile.dpdns.org/Song/20260611.mp3'
         };
         
-        const songTitles = [
-            "神的女孩", "梦开始的地方", "相识即序曲", "绽放", "永不落的星火", "爱 回来了", "璀璨如星的你", "旧巷旧梦", "反方向的你", "坏坏的男人",
-            "未完成的歌", "即兴小曲", "无尽的尽头", "请记得我", "让爱放肆张狂", "嗨歌1", "嗨歌2", "嗨歌3", "细品1", "细品2",
-            "让爱放肆张狂（续）", "囚爱", "王者之王", "你这个倔强的坏女人", "劲之三部曲", "待取名1", "待取名2", "待取名3", "待取名4", "待取名5",
-            "待取名6", "待取名7", "待取名8", "我爱你对不起", "宝贝摇篮曲", "我的宝贝唯一", "她只是我的妹妹", "受伤de小猫", "故人词", "未完成的爱",
-            "我的爱", "My true love", "星芒偏爱", "姐姐我想得到你（含彩蛋）", "吻你", "吻我", "蛊", "瘾", "爱我好吗", "我的女孩",
-            "永恒的女孩与爱", "只求身陷不曾远离", "浅", "偏", "错爱终章", "冷脸的我吸引(帅)到谁了", "恋爱攻防战", "冷脸的我", "爱与谎", "距离",
-            "水中月", "哈喽哈喽1", "哈喽哈喽2", "宝贝甜心", "男团主打歌", "I trace you every move", "姐姐我想得到你（续）", "荆棘编织的梦", "我要你", "专属爱（强制）",
-            "求爱（不得）", "둠어", "세상이 무너진다", "你不懂", "Invisible Thread", "水中月（续）", "瘾系列", "命运之门", "别走", "别走2",
-            "专属烙印", "瘾系列（新谱曲）", "내 이름으로", "운명적 이끌림", "咒文", "画心", "助眠", "날 가지 마", "青衣", "나를 잊지 마",
-            "执手不相离", "猜不透", "奔向你", "星河叹", "짙은 향기", "雪落下的声音", "曲终人亦散", "Know Me Too Well", "爱情专属权", "镇痛剂",
-            "苟活之重生", "心愿便利贴", "他他他（朝鲜语）", "他他他（朝鲜语）", "他他他（中文）", "when I get old", "绮怀", "人间白首", "原点", "只若初见",
-            "三妻四妾", "断钗", "星光下的梦想", "情深深雨濛濛", "恋爱吗姐姐", "祝你爱我到天荒地老", "원더우먼", "昨夜风今宵月", "over and over again", "우리 사랑했던이",
-            "떠나지마", "如愿", "明月天涯", "奇迹再现", "为你而来", "despacito", "告诉桃花不必开", "坏女孩", "四点的海棠花未眠", "淤泥里的花",
-            "淤泥里的花", "你走", "你听不见雨的声音", "心愿便利贴", "心愿便利贴", "TOOOOO BUSY", "心碎的声音", "恋爱百分百", "别让爱褪色", "小半",
-            "离人", "안녕", "九万字", "月光", "空空如也", "抽象告白", "遇见", "迷人的危险", "虚拟", "走马",
-            "Love you like a love song", "再见的，不见的", "他他他（双语版）", "누난 너무 예뻐", "第57次取消发送", "你想要的", "壁上观", "何以歌", "就是爱你", "别让爱凋落",
-            "李白", "公主殿下", "STORIE BREVI", "千年", "美人鱼", "江上晚风吟", "Way Back Home", "不值得", "若梦", "나의 작은 기적",
-            "一个备胎而已", "不甘", "湮灭", "夏夜最后的烟火", "消散对白", "两难", "金玉良缘", "stay with me", "The Aay I Still Love You", "锦鲤抄",
-            "茶花开了", "等不到的等待", "处处吻", "一剑为红颜", "白桦林", "最美的颜色", "玫瑰枯萎在窗台", "我们说好的", "相思", "特别对待",
-            "说谎的乌鸦", "仙谣", "风过谢桃花", "致爱人", "星河叹", "洛希极限", "座位", "水水大作（忘记名字了，致歉）", "同花顺", "同花顺",
-            "心如止水", "执迷不悟", "小雨", "我还记得那天", "白羊", "处处吻", "月亮代表我的心", "我只在乎你", "把耳朵叫醒", "舍得",
-            "说散就散", "折断玫瑰", "이젠안녕", "体面", "물고기 자리", "为时已晚", "别怕我伤心", "九张机", "千古", "爱殇",
-            "我们的纪念", "消愁", "눈 속에 묻힌 이름", "太晚才明白", "不染", "今昔", "一生等你", "喜欢你", "献天缘", "麻醉师",
-            "浪人琵琶", "空空如也", "贝加尔湖畔", "piano", "白金刻度", "岸边客", "起风了（含彩蛋）", "无情画", "顿啦 爱你", "忆江南",
-            "谪仙", "机器铃 砍菜刀", "种果无果", "天下", "五块烟", "祝你爱我到天荒地老", "小三", "爱的华尔兹", "半山腰", "风催雨",
-            "Darling", "多幸运", "姐姐我想得到你（含彩蛋）", "Always Remember Us This Way", "First Love", "HEAVEN", "보여줄게", "Jazz Bar", "Let Me Down Slowly", "Ma boo",
-            "Nobody", "Starboy", "爱", "爱的牢笼", "暗示分离", "黯然销魂", "巴赫旧约", "白夜", "전화하지마", "别怕我伤心",
-            "并肩为家", "不负人间", "不做情人", "不做无法实现的梦", "差点（朝鲜语）", "痴情冢", "穿过一千公里找到你", "辞九门回忆", "此生不换", "典狱司",
-            "动物世界", "放晴", "放生", "该死的懦弱", "归去来兮", "桂花谣", "和最初一样", "画心", "回不来", "活色生香",
-            "讲真的", "来啊", "另一个时空的你", "六月的雨", "笼中鸟", "路灯下的微光", "面具", "难得有情人", "难生恨", "闹够了没有",
-            "你眼里我有多差", "懦弱", "女孩", "菩提偈", "七个访客", "七月七日晴", "凄美地", "千年泪", "千年之恋", "千秋迭梦",
-            "青城山下白素贞", "青玉恋", "情骨", "全世界都快乐除了我自己", "如果爱能早些说出来", "如果爱忘了", "山外小楼夜听雨", "韶华与共", "时间煮雨", "是不是爱情",
-            "思慕", "叹云兮", "天若有情", "听夜雨", "你怎么忘了你先说的爱我", "问明月", "我的道姑朋友", "我和我的祖国", "我走后", "할 수 없는 일",
-            "嚣张", "小可爱", "心之火", "循迹", "烟熏妆", "눈, 코, 입", "一爱难求", "一时的选择", "月半弯", "月半小夜曲",
-            "月下起舞", "月牙湾", "越爱越推开", "怎么说我不爱你", "长相思", "转身即心痛（双声线版）", "追梦人", "流星雨又来临"
-        ];
-
         const audioPlayer = document.getElementById('audioPlayer');
         const audioSource = document.getElementById('audioSource');
 
-        // 播放状态
-        let currentSongIndex = 0;
+        let currentSongId = 'song1';
         let currentMode = 'order'; // order, loop, random
-        let playHistory = [];
-        let availableSongs = [...Array(songTitles.length).keys()];
 
-        // 播放指定歌曲
-        function playSong(songId, index) {
-            // 【新增】播放音乐前，先暂停页面上所有的视频
-            document.querySelectorAll('video').forEach(video => {
-                video.pause();
-            });
-            // 更新当前歌曲索引
-            currentSongIndex = index;
-            
-            audioSource.src = songs[songId];
-            audioPlayer.load();
-            
-            // 添加加载完成后的播放
-            audioPlayer.oncanplaythrough = function() {
-                audioPlayer.play().catch(error => {
-                    console.log('自动播放被阻止，需要用户交互');
-                });
-            };
+        // 分类标签切换
+        function switchPlaylistTab(tabName) {
+            document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.playlist').forEach(pl => pl.classList.remove('active'));
 
-            // 高亮当前播放的歌曲
-            document.querySelectorAll('.song').forEach((song, idx) => {
-                if (idx === index) {
-                    song.style.background = 'rgba(255, 255, 255, 0.4)';
-                    song.style.border = '2px solid #ff6b6b';
-                } else {
-                    song.style.background = 'rgba(255, 255, 255, 0.2)';
-                    song.style.border = 'none';
-                }
-            });
-
-            // 记录播放历史
-            if (!playHistory.includes(index)) {
-                playHistory.push(index);
+            if (tabName === 'original') {
+                document.querySelector('.tab-button[onclick*="original"]').classList.add('active');
+                document.getElementById('originalPlaylist').classList.add('active');
+            } else {
+                document.querySelector('.tab-button[onclick*="cover"]').classList.add('active');
+                document.getElementById('coverPlaylist').classList.add('active');
             }
         }
 
-        // 切换到下一首歌
+        // 播放指定歌曲
+        function playSong(songId) {
+            // 暂停页面上可能正在播放的视频作品
+            document.querySelectorAll('video').forEach(video => video.pause());
+            
+            currentSongId = songId;
+            audioSource.src = songs[songId];
+            audioPlayer.load();
+
+            audioPlayer.oncanplaythrough = function() {
+                audioPlayer.play().catch(error => console.log('自动播放提示：需要用户产生交互点击'));
+            };
+
+            // 动态给当前播放的卡片加红边高亮
+            document.querySelectorAll('.song').forEach(song => {
+                if (song.getAttribute('data-song-id') === songId) {
+                    song.style.background = 'rgba(255, 255, 255, 0.4)';
+                    song.style.border = '2px solid #ff6b6b';
+                } else {
+                    song.style.background = 'rgba(255, 255, 255, 0.1)';
+                    song.style.border = 'none';
+                }
+            });
+        }
+
+        // 播放下一首歌逻辑（自动识别当前处于哪个分类）
         function playNextSong() {
-            let nextIndex;
-
-            switch (currentMode) {
-                case 'order':
-                    // 顺序播放：播放下一首，如果到最后一首则停止
-                    nextIndex = (currentSongIndex + 1) % songTitles.length;
-                    break;
-
-                case 'loop':
-                    // 单曲循环：重复播放当前歌曲
-                    nextIndex = currentSongIndex;
-                    break;
-
-                case 'random':
-                    // 随机播放
-                    if (availableSongs.length === 0) {
-                        availableSongs = [...Array(songTitles.length).keys()];
-                    }
-                    const randomIndex = Math.floor(Math.random() * availableSongs.length);
-                    nextIndex = availableSongs[randomIndex];
-                    availableSongs.splice(randomIndex, 1);
-                    break;
+            if (currentMode === 'loop') {
+                playSong(currentSongId);
+                return;
             }
 
-            // 播放选中的歌曲
-            const songKeys = Object.keys(songs);
-            if (songKeys[nextIndex]) {
-                playSong(songKeys[nextIndex], nextIndex);
+            // 获取当前正在展示的列表里的所有歌曲卡片
+            const activePlaylist = document.querySelector('.playlist.active');
+            const songElements = Array.from(activePlaylist.querySelectorAll('.song'));
+            const songIds = songElements.map(el => el.getAttribute('data-song-id'));
+            
+            let currentIndex = songIds.indexOf(currentSongId);
+            let nextSongId = currentSongId;
+
+            if (currentMode === 'order') {
+                // 如果当前播放的歌不在这个栏目里，默认从第一首开始放
+                if (currentIndex === -1) {
+                    nextSongId = songIds[0];
+                } else {
+                    let nextIndex = (currentIndex + 1) % songIds.length;
+                    nextSongId = songIds[nextIndex];
+                }
+            } else if (currentMode === 'random') {
+                let randomIndex = Math.floor(Math.random() * songIds.length);
+                nextSongId = songIds[randomIndex];
             }
+
+            if (nextSongId) playSong(nextSongId);
         }
 
         // 切换播放模式
         function switchMode(mode) {
             currentMode = mode;
-
-            // 更新按钮状态
             document.querySelectorAll('.mode-button-compact').forEach(button => {
                 button.classList.toggle('active', button.getAttribute('data-mode') === mode);
             });
-
-            // 重置播放历史（随机模式下）
-            if (mode === 'random') {
-                availableSongs = [...Array(songTitles.length).keys()];
-                // 移除当前正在播放的歌曲
-                const currentIndex = availableSongs.indexOf(currentSongIndex);
-                if (currentIndex > -1) {
-                    availableSongs.splice(currentIndex, 1);
-                }
-            }
-            
-            console.log('切换到模式:', mode);
         }
 
-        // 修复：正确绑定模式按钮点击事件
+        // 初始化绑定事件
         document.addEventListener('DOMContentLoaded', function() {
-            // 绑定模式按钮点击事件
+            // 绑定模式切换按钮
             document.querySelectorAll('.mode-button-compact').forEach(button => {
                 button.addEventListener('click', function() {
-                    const mode = this.getAttribute('data-mode');
-                    switchMode(mode);
+                    switchMode(this.getAttribute('data-mode'));
                 });
             });
 
             // 绑定歌曲点击事件
-            document.querySelectorAll('.song').forEach((song, index) => {
+            document.querySelectorAll('.song').forEach(song => {
                 song.addEventListener('click', function() {
-                    const songKeys = Object.keys(songs);
-                    playSong(songKeys[index], index);
+                    const songId = this.getAttribute('data-song-id');
+                    playSong(songId);
                 });
             });
-        });
 
-        // 修复：监听音频播放结束事件
-        audioPlayer.addEventListener('ended', function() {
-            console.log('歌曲播放结束，当前模式:', currentMode);
-            playNextSong();
-        });
+            // 监听音乐播放结束
+            audioPlayer.addEventListener('ended', function() {
+                playNextSong();
+            });
 
-        // 修复：添加时间更新监听，用于调试
-        audioPlayer.addEventListener('timeupdate', function() {
-            // 可以在这里添加进度更新逻辑
+            // 默认延迟加载第一首
+            setTimeout(() => {
+                playSong('song1');
+                switchMode('order');
+            }, 50);
         });
-
-        // 默认播放第一首歌
-        setTimeout(() => {
-            playSong('song1', 0);
-            // 设置默认模式为顺序播放
-            switchMode('order');
-        }, 10);
 
         // ================== 日常花絮功能 ==================
         // 日常花絮数据 (示例，请替换为您的实际视频数据)
@@ -5959,6 +6199,13 @@
                 date: "2026.04.22",
                 type: "video",
                 content: "https://img.no911happystarfile.dpdns.org/DailySnippets/20260422.mp4" // 示例URL
+            },
+            {
+                id: 11,
+                title: "带耳机n.0",
+                date: "2026.06.09",
+                type: "video",
+                content: "https://img.no911happystarfile.dpdns.org/DailySnippets/20260609.mp4" // 示例URL
             },
             // ... 可以添加更多日常花絮
         ];
